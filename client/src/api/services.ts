@@ -1,11 +1,15 @@
 import {
+  AcceptedConnectionPeer,
   ConversationSummary,
   ExperienceLevel,
   LearningPathData,
   LearningStatus,
   MatchItem,
   MessageItem,
+  OpportunityItem,
+  OpportunityType,
   PublicProfile,
+  ReceivedReferralItem,
   SelfUser,
   Skill,
   SwapRequestItem,
@@ -192,5 +196,57 @@ export const learningApi = {
   async promoteToOffered(skillId: number): Promise<SelfUser> {
     const res = await apiClient.post<{ user: SelfUser }>(`/learning-path/promote/${skillId}`);
     return res.data.user;
+  },
+};
+
+export const opportunitiesApi = {
+  async list(params?: {
+    type?: OpportunityType;
+    skill_id?: number;
+    min_fit?: number;
+  }): Promise<OpportunityItem[]> {
+    const res = await apiClient.get<{ opportunities: OpportunityItem[] }>('/opportunities', {
+      params: {
+        ...(params?.type ? { type: params.type } : {}),
+        ...(params?.skill_id ? { skill_id: params.skill_id } : {}),
+        ...(params?.min_fit !== undefined ? { min_fit: params.min_fit } : {}),
+      },
+    });
+    return res.data.opportunities;
+  },
+
+  async create(data: {
+    title: string;
+    company?: string;
+    type: OpportunityType;
+    description?: string;
+    url: string;
+    location?: string;
+    skill_ids: number[];
+  }): Promise<OpportunityItem> {
+    const res = await apiClient.post<{ opportunity: OpportunityItem }>('/opportunities', data);
+    return res.data.opportunity;
+  },
+};
+
+export const referralsApi = {
+  async listConnections(): Promise<AcceptedConnectionPeer[]> {
+    const res = await apiClient.get<{ connections: AcceptedConnectionPeer[] }>(
+      '/referrals/connections',
+    );
+    return res.data.connections;
+  },
+
+  async listReceived(): Promise<ReceivedReferralItem[]> {
+    const res = await apiClient.get<{ referrals: ReceivedReferralItem[] }>('/referrals/received');
+    return res.data.referrals;
+  },
+
+  async create(data: {
+    opportunity_id: number;
+    recommended_id: number;
+    reason: string;
+  }): Promise<void> {
+    await apiClient.post('/referrals', data);
   },
 };
