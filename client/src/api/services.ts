@@ -1,7 +1,11 @@
 import {
   AcceptedConnectionPeer,
+  ChallengeItem,
   ConversationSummary,
+  DashboardSummary,
   ExperienceLevel,
+  GroupDetail,
+  GroupSummary,
   LearningPathData,
   LearningStatus,
   MatchItem,
@@ -40,6 +44,24 @@ export const authApi = {
   async me(): Promise<SelfUser> {
     const res = await apiClient.get<{ user: SelfUser }>('/auth/me');
     return res.data.user;
+  },
+
+  async forgotPassword(email: string): Promise<{
+    message: string;
+    reset_link?: string;
+    reset_token?: string;
+  }> {
+    const res = await apiClient.post<{
+      message: string;
+      reset_link?: string;
+      reset_token?: string;
+    }>('/auth/forgot-password', { email });
+    return res.data;
+  },
+
+  async resetPassword(data: { token: string; password: string }): Promise<{ message: string }> {
+    const res = await apiClient.post<{ message: string }>('/auth/reset-password', data);
+    return res.data;
   },
 };
 
@@ -248,5 +270,75 @@ export const referralsApi = {
     reason: string;
   }): Promise<void> {
     await apiClient.post('/referrals', data);
+  },
+};
+
+export const challengesApi = {
+  async create(data: {
+    title: string;
+    skill_id?: number | null;
+    problem: string;
+    solution: string;
+  }): Promise<ChallengeItem> {
+    const res = await apiClient.post<{ challenge: ChallengeItem }>('/challenges', data);
+    return res.data.challenge;
+  },
+
+  async update(
+    id: number,
+    data: {
+      title?: string;
+      skill_id?: number | null;
+      problem?: string;
+      solution?: string;
+    },
+  ): Promise<ChallengeItem> {
+    const res = await apiClient.patch<{ challenge: ChallengeItem }>(`/challenges/${id}`, data);
+    return res.data.challenge;
+  },
+
+  async remove(id: number): Promise<void> {
+    await apiClient.delete(`/challenges/${id}`);
+  },
+};
+
+export const groupsApi = {
+  async list(): Promise<GroupSummary[]> {
+    const res = await apiClient.get<{ groups: GroupSummary[] }>('/groups');
+    return res.data.groups;
+  },
+
+  async getById(groupId: number): Promise<GroupDetail> {
+    const res = await apiClient.get<{ group: GroupDetail }>(`/groups/${groupId}`);
+    return res.data.group;
+  },
+
+  async create(data: { name: string; description?: string }): Promise<GroupDetail> {
+    const res = await apiClient.post<{ group: GroupDetail }>('/groups', data);
+    return res.data.group;
+  },
+
+  async join(groupId: number): Promise<GroupDetail> {
+    const res = await apiClient.post<{ group: GroupDetail }>(`/groups/${groupId}/join`);
+    return res.data.group;
+  },
+
+  async leave(groupId: number): Promise<GroupDetail> {
+    const res = await apiClient.post<{ group: GroupDetail }>(`/groups/${groupId}/leave`);
+    return res.data.group;
+  },
+
+  async removeMember(groupId: number, userId: number): Promise<GroupDetail> {
+    const res = await apiClient.delete<{ group: GroupDetail }>(
+      `/groups/${groupId}/members/${userId}`,
+    );
+    return res.data.group;
+  },
+};
+
+export const dashboardApi = {
+  async getSummary(): Promise<DashboardSummary> {
+    const res = await apiClient.get<DashboardSummary>('/dashboard');
+    return res.data;
   },
 };

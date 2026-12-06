@@ -122,6 +122,21 @@ describe('API Foundation, Auth, Skills & Public Profiles E2E', () => {
 
     const unauthImport = await request(app).post('/api/v1/opportunities/import');
     expect(unauthImport.status).toBe(401);
+
+    // Groups & Full Dashboard summary
+    const groupsRes = await request(app)
+      .get('/api/v1/groups')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+    expect(groupsRes.status).toBe(200);
+    expect(groupsRes.body.groups.length).toBeGreaterThanOrEqual(2);
+
+    const dashRes = await request(app)
+      .get('/api/v1/dashboard')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+    expect(dashRes.status).toBe(200);
+    expect(dashRes.body.profileCompleteness.percent).toBe(100);
+    expect(dashRes.body.topMatches.length).toBeGreaterThan(0);
+    expect(dashRes.body.topOpportunities.length).toBe(3);
   });
 
   it('GET /api/v1/auth/me rejects unauthenticated access with 401', async () => {

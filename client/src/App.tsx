@@ -3,9 +3,11 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import { ComingSoonModulePage } from './pages/ComingSoonModulePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditProfilePage } from './pages/EditProfilePage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { GroupDetailPage } from './pages/GroupDetailPage';
+import { GroupsPage } from './pages/GroupsPage';
 import { InboxPage } from './pages/InboxPage';
 import { LandingPage } from './pages/LandingPage';
 import { LearningPathPage } from './pages/LearningPathPage';
@@ -17,6 +19,7 @@ import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PostOpportunityPage } from './pages/PostOpportunityPage';
 import { PublicProfilePage } from './pages/PublicProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { SwapRequestsPage } from './pages/SwapRequestsPage';
 
 export default function App() {
@@ -28,6 +31,8 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             <Route
               path="/onboarding"
@@ -55,7 +60,6 @@ export default function App() {
             />
             <Route path="/u/:handle" element={<PublicProfilePage />} />
 
-            {/* Upcoming module routes replaced as each milestone lands */}
             <Route
               path="/learning-path"
               element={
@@ -108,20 +112,16 @@ export default function App() {
               path="/groups"
               element={
                 <ProtectedRoute>
-                  <ComingSoonModulePage
-                    title="Peer Study Groups"
-                    description="Community groups and discussions land in Milestone 9."
-                  />
+                  <GroupsPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/forgot-password"
+              path="/groups/:id"
               element={
-                <ComingSoonModulePage
-                  title="Password Reset"
-                  description="Single-use hashed password reset tokens land in Milestone 10."
-                />
+                <ProtectedRoute>
+                  <GroupDetailPage />
+                </ProtectedRoute>
               }
             />
 
