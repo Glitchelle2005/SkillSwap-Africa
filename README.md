@@ -370,16 +370,29 @@ All endpoints return JSON and use the consistent error envelope `{ "error": { "c
 
 ## Screenshots
 
-Save captured screenshots under `docs/screenshots/` using the exact paths below:
+### 1. Landing Page & UN SDG 8 Hero
+![Landing Page](docs/screenshots/01-landing-sdg8.png)
 
-1. **Landing Page & SDG 8 Impact Chain** — `![Landing Page](docs/screenshots/01-landing-sdg8.png)`
-2. **3-Step Onboarding Stepper** — `![Onboarding Stepper](docs/screenshots/02-onboarding-stepper.png)`
-3. **8-Section Personalized Dashboard (`@amina_dev`)** — `![Dashboard](docs/screenshots/03-dashboard.png)`
-4. **Career Tracks & Prerequisite-Ordered Learning Path** — `![Learning Path](docs/screenshots/04-learning-path.png)`
-5. **1-to-1 Complementary Peer Matches (`@kwame_backend` Mutual Match)** — `![Peer Matches](docs/screenshots/05-peer-matches.png)`
-6. **In-System `@handle` Messaging Inbox & Swap Review Modal** — `![Messaging Inbox](docs/screenshots/06-inbox-thread.png)`
-7. **Opportunities Feed with SVG Fit Ring & `"Recommended by @zawadi_ux"` Banner** — `![Opportunities](docs/screenshots/07-opportunities-fit.png)`
-8. **Public Profile with Real Challenges & Solutions (`/u/amina_dev`)** — `![Public Profile](docs/screenshots/08-public-profile-challenges.png)`
+### 2. Sign In (with 1-Click Demo Accounts)
+![Login Page](docs/screenshots/02-login.png)
+
+### 3. Personalized Dashboard
+![Dashboard](docs/screenshots/03-dashboard.png)
+
+### 4. Career Tracks & Prerequisite-Ordered Learning Path
+![Learning Path](docs/screenshots/04-learning-path.png)
+
+### 5. 1-to-1 Complementary Peer Matches
+![Peer Matches](docs/screenshots/05-peer-matches.png)
+
+### 6. In-System `@handle` Messaging Inbox
+![Messaging Inbox](docs/screenshots/06-inbox.png)
+
+### 7. Matched Career Opportunities & Fit Rings
+![Opportunities](docs/screenshots/07-opportunities-fit.png)
+
+### 8. Public `@handle` Profile & Challenges Section
+![Public Profile](docs/screenshots/08-public-profile.png)
 
 ---
 
