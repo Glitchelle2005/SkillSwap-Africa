@@ -8,20 +8,29 @@ dotenv.config();
 const isTest = process.env.NODE_ENV === 'test';
 const isProd = process.env.NODE_ENV === 'production';
 
+const emptyToUndefined = (val: unknown) =>
+  typeof val === 'string' && val.trim() === '' ? undefined : val;
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive().default(4000),
-  DATABASE_URL: isProd
-    ? z.string().min(1, 'DATABASE_URL is required in production')
-    : z.string().default('postgresql://postgres:postgres@localhost:5432/skillswap'),
-  TEST_DATABASE_URL: z.string().optional(),
-  JWT_SECRET: isProd
-    ? z.string().min(16, 'JWT_SECRET must be at least 16 characters in production')
-    : z.string().min(8).default(isTest ? 'test-jwt-secret-key-12345' : 'dev-jwt-secret-change-me'),
-  JWT_EXPIRES_IN: z.string().default('7d'),
-  CLIENT_URL: z.string().default('http://localhost:5173'),
-  CRON_SECRET: z.string().default('dev-cron-secret'),
-  DB_SCHEMA: z.string().optional(),
+  PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(4000)),
+  DATABASE_URL: z.preprocess(
+    emptyToUndefined,
+    isProd
+      ? z.string().min(1, 'DATABASE_URL is required in production')
+      : z.string().default('postgresql://postgres:postgres@localhost:5432/skillswap'),
+  ),
+  TEST_DATABASE_URL: z.preprocess(emptyToUndefined, z.string().optional()),
+  JWT_SECRET: z.preprocess(
+    emptyToUndefined,
+    isProd
+      ? z.string().min(16, 'JWT_SECRET must be at least 16 characters in production')
+      : z.string().min(8).default(isTest ? 'test-jwt-secret-key-12345' : 'dev-jwt-secret-change-me'),
+  ),
+  JWT_EXPIRES_IN: z.preprocess(emptyToUndefined, z.string().default('7d')),
+  CLIENT_URL: z.preprocess(emptyToUndefined, z.string().default('http://localhost:5173')),
+  CRON_SECRET: z.preprocess(emptyToUndefined, z.string().default('dev-cron-secret')),
+  DB_SCHEMA: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 
 const parsed = envSchema.safeParse(process.env);
