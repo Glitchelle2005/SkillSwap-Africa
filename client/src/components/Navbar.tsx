@@ -241,8 +241,14 @@ export function Navbar({ badges = {} }: { badges?: NavBadges }) {
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-surface-muted">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
+      >
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <main id="main-content" className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {children}
       </main>
     </div>

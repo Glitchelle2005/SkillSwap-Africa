@@ -29,11 +29,19 @@ function shouldUseSsl(connectionString: string): boolean {
   return true;
 }
 
+function resolveActiveSchema(): string | null {
+  const raw = process.env.DB_SCHEMA || env.DB_SCHEMA;
+  if (!raw) return null;
+  if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(raw)) {
+    throw new Error(`Invalid DB_SCHEMA identifier: ${raw}`);
+  }
+  return raw;
+}
+
 export function getPool(): Pool {
   if (!pool) {
     const connectionString = resolveConnectionString();
     const useSsl = shouldUseSsl(connectionString);
-    const schema = process.env.DB_SCHEMA || env.DB_SCHEMA;
 
     pool = new Pool({
       connectionString,
@@ -41,7 +49,6 @@ export function getPool(): Pool {
       idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 8000,
       ssl: useSsl ? { rejectUnauthorized: false } : false,
-      ...(schema ? { options: `-c search_path=${schema},public` } : {}),
     });
   }
   return pool;
@@ -58,29 +65,58 @@ function isTransientConnectError(err: unknown): boolean {
   );
 }
 
+async function runQueryOnce<T extends QueryResultRow = QueryResultRow>(
+  text: string,
+  params?: unknown[],
+): Promise<QueryResult<T>> {
+  const schema = resolveActiveSchema();
+  if (!schema) {
+    return getPool().query<T>(text, params);
+  }
+
+  // Transaction-scoped search_path guarantees schema isolation even on PgBouncer/Supavisor :6543
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SET LOCAL search_path TO ${schema}`);
+    const res = await client.query<T>(text, params);
+    await client.query('COMMIT');
+    return res;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 export async function query<T extends QueryResultRow = QueryResultRow>(
   text: string,
   params?: unknown[],
 ): Promise<QueryResult<T>> {
   try {
-    return await getPool().query<T>(text, params);
+    return await runQueryOnce<T>(text, params);
   } catch (err) {
     if (isTransientConnectError(err)) {
-      return getPool().query<T>(text, params);
+      return runQueryOnce<T>(text, params);
     }
     throw err;
   }
 }
 
 export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const schema = resolveActiveSchema();
   const client = await getPool().connect();
   try {
     await client.query('BEGIN');
+    if (schema) {
+      await client.query(`SET LOCAL search_path TO ${schema}`);
+    }
     const result = await fn(client);
     await client.query('COMMIT');
     return result;
   } catch (err) {
-    await client.query('ROLLBACK');
+    await client.query('ROLLBACK').catch(() => undefined);
     throw err;
   } finally {
     client.release();
