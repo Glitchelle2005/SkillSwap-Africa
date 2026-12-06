@@ -1,7 +1,13 @@
 import bcrypt from 'bcryptjs';
-import { ConflictError, UnauthorizedError } from '../common/errors';
+import { BadRequestError, ConflictError, UnauthorizedError } from '../common/errors';
 import { AuthRepository } from './auth.repository';
-import { loginUser, registerUser } from './auth.service';
+import {
+  confirmPasswordReset,
+  hashResetToken,
+  loginUser,
+  registerUser,
+  requestPasswordReset,
+} from './auth.service';
 
 function makeMockAuthRepo(overrides: Partial<AuthRepository> = {}): AuthRepository {
   return {
@@ -32,6 +38,8 @@ function makeMockAuthRepo(overrides: Partial<AuthRepository> = {}): AuthReposito
       offered_skills: [],
       wanted_skills: [],
     }),
+    storePasswordResetToken: async () => undefined,
+    consumeResetTokenAndUpdatePassword: async () => true,
     ...overrides,
   };
 }
@@ -101,5 +109,50 @@ describe('auth.service', () => {
     await expect(
       loginUser({ email: 'amina@demo.skillswap.africa', password: 'WrongPassword!' }, repo),
     ).rejects.toThrow(UnauthorizedError);
+  });
+
+  it('stores only SHA-256 token hash on forgot-password and hides link in production', async () => {
+    let savedHash = '';
+    const repo = makeMockAuthRepo({
+      findByEmailCaseInsensitive: async () => ({
+        id: 1,
+        handle: 'amina_dev',
+        email: 'amina@demo.skillswap.africa',
+        password_hash: 'hash',
+      }),
+      storePasswordResetToken: async (_uid, tokenHash) => {
+        savedHash = tokenHash;
+      },
+    });
+
+    const devRes = await requestPasswordReset(
+      { email: 'amina@demo.skillswap.africa' },
+      repo,
+      'test',
+    );
+    expect(devRes.reset_token).toBeTruthy();
+    expect(savedHash).toBe(hashResetToken(devRes.reset_token!));
+    expect(savedHash).not.toBe(devRes.reset_token);
+
+    const prodRes = await requestPasswordReset(
+      { email: 'amina@demo.skillswap.africa' },
+      repo,
+      'production',
+    );
+    expect(prodRes.reset_link).toBeUndefined();
+    expect(prodRes.reset_token).toBeUndefined();
+  });
+
+  it('rejects expired or already-used reset tokens with 400 BadRequestError', async () => {
+    const repo = makeMockAuthRepo({
+      consumeResetTokenAndUpdatePassword: async () => false,
+    });
+
+    await expect(
+      confirmPasswordReset(
+        { token: '0123456789abcdef0123456789abcdef', password: 'NewPassword123!' },
+        repo,
+      ),
+    ).rejects.toThrow(BadRequestError);
   });
 });

@@ -231,3 +231,48 @@ export interface ReceivedReferralItem {
     url: string;
   };
 }
+
+export interface GroupSummary {
+  id: number;
+  name: string;
+  description: string | null;
+  created_by: number;
+  creator_handle: string;
+  created_at: string;
+  member_count: number;
+  is_member: boolean;
+  conversation_id: number | null;
+}
+
+export interface GroupMemberItem {
+  id: number;
+  handle: string;
+  avatar_url: string | null;
+  experience_level: ExperienceLevel | null;
+}
+
+export interface GroupDetail extends GroupSummary {
+  members: GroupMemberItem[];
+}
+
+export interface DashboardSummary {
+  profileCompleteness: {
+    percent: number;
+    checks: Array<{ key: string; label: string; done: boolean }>;
+  };
+  activeSwaps: SwapRequestItem[];
+  pendingRequests: {
+    received: SwapRequestItem[];
+    sent: SwapRequestItem[];
+  };
+  learningProgress: {
+    topCareerPath: ScoredCareerPath | null;
+    summary: LearningPathData['learningPath']['summary'];
+    nextSteps: LearningPathStep[];
+  };
+  topMatches: Array<Omit<MatchItem, 'existingSwap'>>;
+  topOpportunities: OpportunityItem[];
+  referralsReceived: ReceivedReferralItem[];
+  myGroups: GroupSummary[];
+  recentConversations: ConversationSummary[];
+}

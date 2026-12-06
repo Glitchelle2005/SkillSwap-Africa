@@ -1,13 +1,29 @@
 import bcrypt from 'bcryptjs';
-import { ConflictError, NotFoundError, UnauthorizedError } from '../common/errors';
+import crypto from 'crypto';
+import {
+  BadRequestError,
+  ConflictError,
+  NotFoundError,
+  UnauthorizedError,
+} from '../common/errors';
+import { env } from '../config/env';
 import { signAccessToken } from '../middleware/auth.middleware';
 import { SelfUserProfile } from '../users/users.repository';
 import { AuthRepository, pgAuthRepository } from './auth.repository';
-import { LoginBody, RegisterBody } from './auth.schemas';
+import {
+  ForgotPasswordBody,
+  LoginBody,
+  RegisterBody,
+  ResetPasswordBody,
+} from './auth.schemas';
 
 export interface AuthResponse {
   token: string;
   user: SelfUserProfile;
+}
+
+export function hashResetToken(rawToken: string): string {
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
 export async function registerUser(
@@ -70,4 +86,57 @@ export async function getCurrentUser(
     throw new UnauthorizedError('Session user no longer exists', 'UNAUTHORIZED');
   }
   return user;
+}
+
+export async function requestPasswordReset(
+  input: ForgotPasswordBody,
+  repo: AuthRepository = pgAuthRepository,
+  nodeEnv: string = env.NODE_ENV,
+): Promise<{ message: string; reset_link?: string; reset_token?: string }> {
+  const genericMessage =
+    'If an account with that email exists, a single-use 1-hour password reset link has been generated.';
+
+  const user = await repo.findByEmailCaseInsensitive(input.email);
+  if (!user) {
+    return { message: genericMessage };
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = hashResetToken(rawToken);
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+  await repo.storePasswordResetToken(user.id, tokenHash, expiresAt);
+
+  const primaryClientOrigin = env.CLIENT_URL.split(',')[0].trim().replace(/\/+$/, '');
+  const resetLink = `${primaryClientOrigin}/reset-password?token=${rawToken}`;
+
+  console.log(`[Password Reset] Reset link for @${user.handle}: ${resetLink}`);
+
+  if (nodeEnv !== 'production') {
+    return {
+      message: genericMessage,
+      reset_link: resetLink,
+      reset_token: rawToken,
+    };
+  }
+
+  return { message: genericMessage };
+}
+
+export async function confirmPasswordReset(
+  input: ResetPasswordBody,
+  repo: AuthRepository = pgAuthRepository,
+): Promise<{ message: string }> {
+  const tokenHash = hashResetToken(input.token);
+  const newPasswordHash = await bcrypt.hash(input.password, 10);
+
+  const consumed = await repo.consumeResetTokenAndUpdatePassword(tokenHash, newPasswordHash);
+  if (!consumed) {
+    throw new BadRequestError(
+      'Password reset link is invalid, expired, or has already been used',
+      'INVALID_OR_EXPIRED_RESET_TOKEN',
+    );
+  }
+
+  return { message: 'Your password has been reset successfully. You can now sign in.' };
 }
