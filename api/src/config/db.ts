@@ -1,5 +1,9 @@
+import dns from 'dns';
 import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { env } from './env';
+
+// Prefer IPv4 DNS resolution so IPv4-only networks do not time out on dual-stack pooler hosts
+dns.setDefaultResultOrder('ipv4first');
 
 let pool: Pool | null = null;
 
@@ -35,7 +39,7 @@ export function getPool(): Pool {
       connectionString,
       max: 5,
       idleTimeoutMillis: 10000,
-      connectionTimeoutMillis: 10000,
+      connectionTimeoutMillis: 25000,
       ssl: useSsl ? { rejectUnauthorized: false } : false,
       ...(schema ? { options: `-c search_path=${schema},public` } : {}),
     });
