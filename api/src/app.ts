@@ -5,8 +5,10 @@ import { authRouter } from './auth/auth.routes';
 import { ForbiddenError } from './common/errors';
 import { env } from './config/env';
 import { healthRouter } from './health/health.routes';
+import { matchingRouter } from './matching/matching.routes';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
 import { skillsRouter } from './skills/skills.routes';
+import { swapsRouter } from './swaps/swaps.routes';
 import { usersRouter } from './users/users.routes';
 
 const app = express();
@@ -15,14 +17,16 @@ app.set('trust proxy', 1);
 
 app.use(helmet());
 
+const normalizeOrigin = (url: string) => url.trim().replace(/\/+$/, '');
+
 const allowedOrigins = env.CLIENT_URL.split(',')
-  .map((origin) => origin.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
         callback(null, true);
         return;
       }
@@ -34,6 +38,14 @@ app.use(
 
 app.use(express.json({ limit: '1mb' }));
 
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    service: 'SkillSwap Africa API',
+    version: '1.0.0',
+    health: '/api/v1/health',
+  });
+});
+
 // Health check endpoints (root /health and /api/v1/health)
 app.use('/health', healthRouter);
 app.use('/api/v1/health', healthRouter);
@@ -42,6 +54,8 @@ app.use('/api/v1/health', healthRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/skills', skillsRouter);
 app.use('/api/v1/users', usersRouter);
+app.use('/api/v1/matches', matchingRouter);
+app.use('/api/v1/swaps', swapsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

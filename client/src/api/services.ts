@@ -1,4 +1,12 @@
-import { ExperienceLevel, PublicProfile, SelfUser, Skill } from '../types';
+import {
+  ExperienceLevel,
+  MatchItem,
+  PublicProfile,
+  SelfUser,
+  Skill,
+  SwapRequestItem,
+  SwapStatus,
+} from '../types';
 import { apiClient } from './client';
 
 export interface AuthResponse {
@@ -64,7 +72,63 @@ export const usersApi = {
 
   async getPublicProfile(handle: string): Promise<PublicProfile> {
     const clean = handle.startsWith('@') ? handle.slice(1) : handle;
-    const res = await apiClient.get<{ profile: PublicProfile }>(`/users/${encodeURIComponent(clean)}`);
+    const res = await apiClient.get<{ profile: PublicProfile }>(
+      `/users/${encodeURIComponent(clean)}`,
+    );
     return res.data.profile;
+  },
+};
+
+export const matchesApi = {
+  async list(params?: {
+    skill_id?: number;
+    level?: ExperienceLevel;
+    include_connected?: boolean;
+  }): Promise<MatchItem[]> {
+    const res = await apiClient.get<{ matches: MatchItem[] }>('/matches', {
+      params: {
+        ...(params?.skill_id ? { skill_id: params.skill_id } : {}),
+        ...(params?.level ? { level: params.level } : {}),
+        ...(params?.include_connected ? { include_connected: 'true' } : {}),
+      },
+    });
+    return res.data.matches;
+  },
+};
+
+export const swapsApi = {
+  async list(status?: SwapStatus): Promise<{
+    received: SwapRequestItem[];
+    sent: SwapRequestItem[];
+    pendingReceivedCount: number;
+  }> {
+    const res = await apiClient.get<{
+      received: SwapRequestItem[];
+      sent: SwapRequestItem[];
+      pendingReceivedCount: number;
+    }>('/swaps', {
+      params: status ? { status } : undefined,
+    });
+    return res.data;
+  },
+
+  async create(data: { receiver_id: number; intro_message?: string }): Promise<SwapRequestItem> {
+    const res = await apiClient.post<{ swap: SwapRequestItem }>('/swaps', data);
+    return res.data.swap;
+  },
+
+  async accept(swapId: number): Promise<SwapRequestItem> {
+    const res = await apiClient.post<{ swap: SwapRequestItem }>(`/swaps/${swapId}/accept`);
+    return res.data.swap;
+  },
+
+  async reject(swapId: number): Promise<SwapRequestItem> {
+    const res = await apiClient.post<{ swap: SwapRequestItem }>(`/swaps/${swapId}/reject`);
+    return res.data.swap;
+  },
+
+  async cancel(swapId: number): Promise<SwapRequestItem> {
+    const res = await apiClient.post<{ swap: SwapRequestItem }>(`/swaps/${swapId}/cancel`);
+    return res.data.swap;
   },
 };

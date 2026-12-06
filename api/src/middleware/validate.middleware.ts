@@ -1,7 +1,7 @@
 import { RequestHandler } from 'express';
-import { ZodSchema } from 'zod';
+import { ZodType, ZodTypeDef } from 'zod';
 
-export function validateBody<T>(schema: ZodSchema<T>): RequestHandler {
+export function validateBody<T>(schema: ZodType<T, ZodTypeDef, unknown>): RequestHandler {
   return (req, _res, next) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
@@ -13,7 +13,7 @@ export function validateBody<T>(schema: ZodSchema<T>): RequestHandler {
   };
 }
 
-export function validateQuery<T>(schema: ZodSchema<T>): RequestHandler {
+export function validateQuery<T>(schema: ZodType<T, ZodTypeDef, unknown>): RequestHandler {
   return (req, _res, next) => {
     const result = schema.safeParse(req.query);
     if (!result.success) {
@@ -25,7 +25,7 @@ export function validateQuery<T>(schema: ZodSchema<T>): RequestHandler {
   };
 }
 
-export function validateParams<T>(schema: ZodSchema<T>): RequestHandler {
+export function validateParams<T>(schema: ZodType<T, ZodTypeDef, unknown>): RequestHandler {
   return (req, _res, next) => {
     const result = schema.safeParse(req.params);
     if (!result.success) {
