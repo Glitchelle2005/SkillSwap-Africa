@@ -173,3 +173,61 @@ export interface LearningPathData {
     };
   };
 }
+
+export type OpportunityType = 'job' | 'internship' | 'gig' | 'scholarship' | 'hackathon';
+
+export interface OpportunityReferralBanner {
+  id: number;
+  recommender_id: number;
+  recommender_handle: string;
+  reason: string | null;
+  created_at: string;
+}
+
+export interface OpportunityItem {
+  id: number;
+  title: string;
+  company: string | null;
+  description: string | null;
+  url: string;
+  type: OpportunityType;
+  location: string | null;
+  source: 'api' | 'seeded' | 'user';
+  posted_by_handle: string | null;
+  created_at: string;
+  required_skills: Skill[];
+  referrals_for_me: OpportunityReferralBanner[];
+  fit: {
+    fitPercent: number;
+    youHave: Skill[];
+    youNeed: Skill[];
+    onLearningPath: Skill[];
+    explanation: string;
+  };
+}
+
+export interface AcceptedConnectionPeer {
+  id: number;
+  handle: string;
+  avatar_url: string | null;
+  experience_level: ExperienceLevel | null;
+}
+
+export interface ReceivedReferralItem {
+  id: number;
+  reason: string | null;
+  created_at: string;
+  recommender: {
+    id: number;
+    handle: string;
+    avatar_url: string | null;
+  };
+  opportunity: {
+    id: number;
+    title: string;
+    company: string | null;
+    type: OpportunityType;
+    location: string | null;
+    url: string;
+  };
+}

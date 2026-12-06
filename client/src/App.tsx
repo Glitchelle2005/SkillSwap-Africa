@@ -13,6 +13,8 @@ import { LoginPage } from './pages/LoginPage';
 import { MatchesPage } from './pages/MatchesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OnboardingPage } from './pages/OnboardingPage';
+import { OpportunitiesPage } from './pages/OpportunitiesPage';
+import { PostOpportunityPage } from './pages/PostOpportunityPage';
 import { PublicProfilePage } from './pages/PublicProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SwapRequestsPage } from './pages/SwapRequestsPage';
@@ -90,10 +92,15 @@ export default function App() {
               path="/opportunities"
               element={
                 <ProtectedRoute>
-                  <ComingSoonModulePage
-                    title="Opportunities & Job Fit"
-                    description="Matched Africa & remote opportunities and peer referrals land in Milestone 7."
-                  />
+                  <OpportunitiesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/opportunities/new"
+              element={
+                <ProtectedRoute>
+                  <PostOpportunityPage />
                 </ProtectedRoute>
               }
             />

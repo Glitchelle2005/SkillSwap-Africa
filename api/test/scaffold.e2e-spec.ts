@@ -108,6 +108,20 @@ describe('API Foundation, Auth, Skills & Public Profiles E2E', () => {
     );
     expect(stepNames.indexOf('Node.js')).toBeLessThan(stepNames.indexOf('Express'));
     expect(stepNames.indexOf('SQL')).toBeLessThan(stepNames.indexOf('PostgreSQL'));
+
+    // Opportunities & referrals: sorted by fit % descending and includes referral banners
+    const oppsRes = await request(app)
+      .get('/api/v1/opportunities')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+
+    expect(oppsRes.status).toBe(200);
+    expect(oppsRes.body.opportunities.length).toBeGreaterThanOrEqual(20);
+    expect(oppsRes.body.opportunities[0].fit.fitPercent).toBeGreaterThanOrEqual(
+      oppsRes.body.opportunities[oppsRes.body.opportunities.length - 1].fit.fitPercent,
+    );
+
+    const unauthImport = await request(app).post('/api/v1/opportunities/import');
+    expect(unauthImport.status).toBe(401);
   });
 
   it('GET /api/v1/auth/me rejects unauthenticated access with 401', async () => {

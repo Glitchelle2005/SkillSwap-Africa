@@ -9,6 +9,8 @@ import { careerPathsRouter, learningRouter } from './learning/learning.routes';
 import { matchingRouter } from './matching/matching.routes';
 import { messagingRouter } from './messaging/messaging.routes';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
+import { opportunitiesRouter } from './opportunities/opportunities.routes';
+import { referralsRouter } from './referrals/referrals.routes';
 import { reviewsRouter } from './reviews/reviews.routes';
 import { skillsRouter } from './skills/skills.routes';
 import { swapsRouter } from './swaps/swaps.routes';
@@ -63,6 +65,8 @@ app.use('/api/v1/matches', matchingRouter);
 app.use('/api/v1/swaps', swapsRouter);
 app.use('/api/v1/conversations', messagingRouter);
 app.use('/api/v1/reviews', reviewsRouter);
+app.use('/api/v1/opportunities', opportunitiesRouter);
+app.use('/api/v1/referrals', referralsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
