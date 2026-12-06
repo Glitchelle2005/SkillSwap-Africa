@@ -2,7 +2,7 @@ import request from 'supertest';
 import app from '../src/app';
 import { closePool, query } from '../src/config/db';
 
-describe('API & Supabase Database Health E2E', () => {
+describe('API Foundation, Auth, Skills & Public Profiles E2E', () => {
   afterAll(async () => {
     await closePool();
   });
@@ -22,6 +22,49 @@ describe('API & Supabase Database Health E2E', () => {
        WHERE schemaname = 'public' AND rowsecurity = true`,
     );
     expect(Number(res.rows[0].count)).toBeGreaterThanOrEqual(20);
+  });
+
+  it('GET /api/v1/skills returns seeded skills with resources', async () => {
+    const res = await request(app).get('/api/v1/skills?search=React');
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.skills)).toBe(true);
+    expect(res.body.skills.some((s: { name: string }) => s.name === 'React')).toBe(true);
+  });
+
+  it('POST /api/v1/auth/login authenticates demo user and GET /api/v1/auth/me works', async () => {
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'amina@demo.skillswap.africa', password: 'Password123!' });
+
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.token).toBeTruthy();
+    expect(loginRes.body.user.handle).toBe('amina_dev');
+    expect('password_hash' in loginRes.body.user).toBe(false);
+
+    const meRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.user.offered_skills.length).toBeGreaterThan(0);
+  });
+
+  it('GET /api/v1/auth/me rejects unauthenticated access with 401', async () => {
+    const res = await request(app).get('/api/v1/auth/me');
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('GET /api/v1/users/:handle returns public profile without exposing email or password_hash', async () => {
+    const res = await request(app).get('/api/v1/users/amina_dev');
+
+    expect(res.status).toBe(200);
+    expect(res.body.profile.handle).toBe('amina_dev');
+    expect('email' in res.body.profile).toBe(false);
+    expect('password_hash' in res.body.profile).toBe(false);
+    expect(res.body.profile.reviews.length).toBeGreaterThan(0);
+    expect(res.body.profile.challenges.length).toBeGreaterThan(0);
   });
 
   it('returns consistent JSON 404 error shape for unknown routes', async () => {
