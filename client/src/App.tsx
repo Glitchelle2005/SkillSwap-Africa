@@ -8,6 +8,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { EditProfilePage } from './pages/EditProfilePage';
 import { InboxPage } from './pages/InboxPage';
 import { LandingPage } from './pages/LandingPage';
+import { LearningPathPage } from './pages/LearningPathPage';
 import { LoginPage } from './pages/LoginPage';
 import { MatchesPage } from './pages/MatchesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -57,10 +58,7 @@ export default function App() {
               path="/learning-path"
               element={
                 <ProtectedRoute>
-                  <ComingSoonModulePage
-                    title="Career & Learning Path"
-                    description="Prerequisite-ordered learning paths and progress tracking land in Milestone 6."
-                  />
+                  <LearningPathPage />
                 </ProtectedRoute>
               }
             />
