@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { swapsApi } from '../api/services';
+import { messagingApi, swapsApi } from '../api/services';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Avatar } from './Avatar';
@@ -38,7 +38,15 @@ export function Navbar({ badges = {} }: { badges?: NavBadges }) {
     refetchInterval: 15_000,
   });
 
+  const { data: unreadData } = useQuery({
+    queryKey: ['unread-counts'],
+    queryFn: () => messagingApi.getUnreadCounts(),
+    enabled: Boolean(user && user.onboarding_completed),
+    refetchInterval: 5_000,
+  });
+
   const pendingRequests = badges.pendingRequests ?? swapsSummary?.pendingReceivedCount ?? 0;
+  const unreadMessages = badges.unreadMessages ?? unreadData?.unread_messages ?? 0;
 
   const handleLogout = async () => {
     await logout();
@@ -61,7 +69,7 @@ export function Navbar({ badges = {} }: { badges?: NavBadges }) {
       to: '/inbox',
       label: 'Inbox',
       icon: MessageSquare,
-      badge: badges.unreadMessages,
+      badge: unreadMessages,
     },
     { to: '/opportunities', label: 'Opportunities', icon: Briefcase },
     { to: '/groups', label: 'Groups', icon: Users },

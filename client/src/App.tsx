@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import { ComingSoonModulePage } from './pages/ComingSoonModulePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditProfilePage } from './pages/EditProfilePage';
+import { InboxPage } from './pages/InboxPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { MatchesPage } from './pages/MatchesPage';
@@ -83,10 +84,7 @@ export default function App() {
               path="/inbox"
               element={
                 <ProtectedRoute>
-                  <ComingSoonModulePage
-                    title="In-System Messaging Inbox"
-                    description="1-to-1 and group conversations land in Milestone 5."
-                  />
+                  <InboxPage />
                 </ProtectedRoute>
               }
             />

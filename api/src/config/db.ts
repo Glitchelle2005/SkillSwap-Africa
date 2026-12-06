@@ -39,7 +39,7 @@ export function getPool(): Pool {
       connectionString,
       max: 5,
       idleTimeoutMillis: 10000,
-      connectionTimeoutMillis: 25000,
+      connectionTimeoutMillis: 8000,
       ssl: useSsl ? { rejectUnauthorized: false } : false,
       ...(schema ? { options: `-c search_path=${schema},public` } : {}),
     });
@@ -47,11 +47,29 @@ export function getPool(): Pool {
   return pool;
 }
 
+function isTransientConnectError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const msg = err.message.toLowerCase();
+  return (
+    msg.includes('connection timeout') ||
+    msg.includes('connection terminated') ||
+    msg.includes('etimedout') ||
+    msg.includes('econnreset')
+  );
+}
+
 export async function query<T extends QueryResultRow = QueryResultRow>(
   text: string,
   params?: unknown[],
 ): Promise<QueryResult<T>> {
-  return getPool().query<T>(text, params);
+  try {
+    return await getPool().query<T>(text, params);
+  } catch (err) {
+    if (isTransientConnectError(err)) {
+      return getPool().query<T>(text, params);
+    }
+    throw err;
+  }
 }
 
 export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {

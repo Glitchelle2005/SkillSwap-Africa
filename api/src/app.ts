@@ -6,7 +6,9 @@ import { ForbiddenError } from './common/errors';
 import { env } from './config/env';
 import { healthRouter } from './health/health.routes';
 import { matchingRouter } from './matching/matching.routes';
+import { messagingRouter } from './messaging/messaging.routes';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
+import { reviewsRouter } from './reviews/reviews.routes';
 import { skillsRouter } from './skills/skills.routes';
 import { swapsRouter } from './swaps/swaps.routes';
 import { usersRouter } from './users/users.routes';
@@ -56,6 +58,8 @@ app.use('/api/v1/skills', skillsRouter);
 app.use('/api/v1/users', usersRouter);
 app.use('/api/v1/matches', matchingRouter);
 app.use('/api/v1/swaps', swapsRouter);
+app.use('/api/v1/conversations', messagingRouter);
+app.use('/api/v1/reviews', reviewsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

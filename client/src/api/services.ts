@@ -1,6 +1,8 @@
 import {
+  ConversationSummary,
   ExperienceLevel,
   MatchItem,
+  MessageItem,
   PublicProfile,
   SelfUser,
   Skill,
@@ -130,5 +132,47 @@ export const swapsApi = {
   async cancel(swapId: number): Promise<SwapRequestItem> {
     const res = await apiClient.post<{ swap: SwapRequestItem }>(`/swaps/${swapId}/cancel`);
     return res.data.swap;
+  },
+};
+
+export const messagingApi = {
+  async listConversations(): Promise<ConversationSummary[]> {
+    const res = await apiClient.get<{ conversations: ConversationSummary[] }>('/conversations');
+    return res.data.conversations;
+  },
+
+  async getUnreadCounts(): Promise<{ unread_conversations: number; unread_messages: number }> {
+    const res = await apiClient.get<{ unread_conversations: number; unread_messages: number }>(
+      '/conversations/unread-count',
+    );
+    return res.data;
+  },
+
+  async getThread(
+    conversationId: number,
+  ): Promise<{ conversation: ConversationSummary; messages: MessageItem[] }> {
+    const res = await apiClient.get<{
+      conversation: ConversationSummary;
+      messages: MessageItem[];
+    }>(`/conversations/${conversationId}`);
+    return res.data;
+  },
+
+  async sendMessage(conversationId: number, body: string): Promise<MessageItem> {
+    const res = await apiClient.post<{ message: MessageItem }>(
+      `/conversations/${conversationId}/messages`,
+      { body },
+    );
+    return res.data.message;
+  },
+};
+
+export const reviewsApi = {
+  async create(data: {
+    swap_request_id: number;
+    rating: number;
+    comment?: string;
+  }): Promise<void> {
+    await apiClient.post('/reviews', data);
   },
 };
