@@ -8,10 +8,12 @@ import { DashboardPage } from './pages/DashboardPage';
 import { EditProfilePage } from './pages/EditProfilePage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
+import { MatchesPage } from './pages/MatchesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PublicProfilePage } from './pages/PublicProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { SwapRequestsPage } from './pages/SwapRequestsPage';
 
 export default function App() {
   return (
@@ -65,10 +67,7 @@ export default function App() {
               path="/matches"
               element={
                 <ProtectedRoute>
-                  <ComingSoonModulePage
-                    title="Peer Skill Matches"
-                    description="Complementary skill matching lands next in Milestone 4."
-                  />
+                  <MatchesPage />
                 </ProtectedRoute>
               }
             />
@@ -76,10 +75,7 @@ export default function App() {
               path="/requests"
               element={
                 <ProtectedRoute>
-                  <ComingSoonModulePage
-                    title="Swap Requests"
-                    description="Received and sent swap requests land next in Milestone 4."
-                  />
+                  <SwapRequestsPage />
                 </ProtectedRoute>
               }
             />

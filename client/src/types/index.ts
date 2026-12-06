@@ -58,3 +58,45 @@ export interface PublicProfile {
   reviews: PublicProfileReview[];
   challenges: ChallengeItem[];
 }
+
+export interface MatchItem {
+  candidate: {
+    id: number;
+    handle: string;
+    bio: string | null;
+    experience_level: ExperienceLevel | null;
+    avatar_url: string | null;
+  };
+  score: number;
+  isMutual: boolean;
+  theyCanTeachYou: Skill[];
+  youCanTeachThem: Skill[];
+  explanation: string;
+  existingSwap: {
+    id: number;
+    status: 'pending' | 'accepted';
+  } | null;
+}
+
+export type SwapStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled';
+
+export interface SwapPeer {
+  id: number;
+  handle: string;
+  avatar_url: string | null;
+  experience_level: ExperienceLevel | null;
+}
+
+export interface SwapRequestItem {
+  id: number;
+  sender_id: number;
+  receiver_id: number;
+  match_score: number;
+  intro_message: string | null;
+  status: SwapStatus;
+  created_at: string;
+  conversation_id: number | null;
+  has_reviewed: boolean;
+  sender: SwapPeer;
+  receiver: SwapPeer;
+}

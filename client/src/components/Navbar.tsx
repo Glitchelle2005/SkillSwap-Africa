@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeftRight,
   Briefcase,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { swapsApi } from '../api/services';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Avatar } from './Avatar';
@@ -28,6 +30,15 @@ export function Navbar({ badges = {} }: { badges?: NavBadges }) {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const { data: swapsSummary } = useQuery({
+    queryKey: ['swaps'],
+    queryFn: () => swapsApi.list(),
+    enabled: Boolean(user && user.onboarding_completed),
+    refetchInterval: 15_000,
+  });
+
+  const pendingRequests = badges.pendingRequests ?? swapsSummary?.pendingReceivedCount ?? 0;
 
   const handleLogout = async () => {
     await logout();
@@ -44,7 +55,7 @@ export function Navbar({ badges = {} }: { badges?: NavBadges }) {
       to: '/requests',
       label: 'Swaps',
       icon: Repeat,
-      badge: badges.pendingRequests,
+      badge: pendingRequests,
     },
     {
       to: '/inbox',

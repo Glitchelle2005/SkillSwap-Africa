@@ -48,6 +48,32 @@ describe('API Foundation, Auth, Skills & Public Profiles E2E', () => {
 
     expect(meRes.status).toBe(200);
     expect(meRes.body.user.offered_skills.length).toBeGreaterThan(0);
+
+    // Matches: @kwame_backend should be a high-scoring mutual match for @amina_dev
+    const matchesRes = await request(app)
+      .get('/api/v1/matches')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+
+    expect(matchesRes.status).toBe(200);
+    expect(matchesRes.body.matches.length).toBeGreaterThan(0);
+    expect(matchesRes.body.matches[0].candidate.handle).toBe('kwame_backend');
+    expect(matchesRes.body.matches[0].isMutual).toBe(true);
+
+    // Swaps: list received/sent & reject self-swap with 400
+    const swapsRes = await request(app)
+      .get('/api/v1/swaps')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+
+    expect(swapsRes.status).toBe(200);
+    expect(swapsRes.body.received.length).toBeGreaterThan(0);
+
+    const selfSwapRes = await request(app)
+      .post('/api/v1/swaps')
+      .set('Authorization', `Bearer ${loginRes.body.token}`)
+      .send({ receiver_id: loginRes.body.user.id });
+
+    expect(selfSwapRes.status).toBe(400);
+    expect(selfSwapRes.body.error.code).toBe('SELF_SWAP_FORBIDDEN');
   });
 
   it('GET /api/v1/auth/me rejects unauthenticated access with 401', async () => {
