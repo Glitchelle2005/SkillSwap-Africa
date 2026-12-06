@@ -135,3 +135,41 @@ export interface MessageItem {
   body: string;
   created_at: string;
 }
+
+export type LearningStatus = 'not_started' | 'learning' | 'done';
+
+export interface ScoredCareerPath {
+  id: number;
+  name: string;
+  description: string | null;
+  score: number;
+  matchedOffered: Skill[];
+  matchedWanted: Skill[];
+  missingSkills: Skill[];
+  totalSkills: number;
+  reason: string;
+}
+
+export interface LearningPathStep {
+  stepNumber: number;
+  skill: Skill;
+  isTargetSkill: boolean;
+  isPrerequisiteOnly: boolean;
+  reason: string;
+  status: LearningStatus;
+  resources: Array<{ id: number; title: string; url: string }>;
+}
+
+export interface LearningPathData {
+  careerPaths: ScoredCareerPath[];
+  learningPath: {
+    steps: LearningPathStep[];
+    summary: {
+      totalSteps: number;
+      completedSteps: number;
+      learningSteps: number;
+      notStartedSteps: number;
+      percentComplete: number;
+    };
+  };
+}

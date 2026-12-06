@@ -1,6 +1,8 @@
 import {
   ConversationSummary,
   ExperienceLevel,
+  LearningPathData,
+  LearningStatus,
   MatchItem,
   MessageItem,
   PublicProfile,
@@ -174,5 +176,21 @@ export const reviewsApi = {
     comment?: string;
   }): Promise<void> {
     await apiClient.post('/reviews', data);
+  },
+};
+
+export const learningApi = {
+  async getPath(): Promise<LearningPathData> {
+    const res = await apiClient.get<LearningPathData>('/learning-path');
+    return res.data;
+  },
+
+  async updateProgress(skillId: number, status: LearningStatus): Promise<void> {
+    await apiClient.put(`/learning-path/progress/${skillId}`, { status });
+  },
+
+  async promoteToOffered(skillId: number): Promise<SelfUser> {
+    const res = await apiClient.post<{ user: SelfUser }>(`/learning-path/promote/${skillId}`);
+    return res.data.user;
   },
 };

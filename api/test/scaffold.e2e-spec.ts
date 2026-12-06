@@ -94,6 +94,20 @@ describe('API Foundation, Auth, Skills & Public Profiles E2E', () => {
       expect(pendingMsgRes.status).toBe(403);
       expect(pendingMsgRes.body.error.code).toBe('SWAP_NOT_ACCEPTED');
     }
+
+    // Learning path & career paths: topological order puts prerequisites first
+    const lpRes = await request(app)
+      .get('/api/v1/learning-path')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+
+    expect(lpRes.status).toBe(200);
+    expect(lpRes.body.careerPaths.length).toBeGreaterThan(0);
+    expect(lpRes.body.learningPath.steps.length).toBeGreaterThan(0);
+    const stepNames = lpRes.body.learningPath.steps.map(
+      (st: { skill: { name: string } }) => st.skill.name,
+    );
+    expect(stepNames.indexOf('Node.js')).toBeLessThan(stepNames.indexOf('Express'));
+    expect(stepNames.indexOf('SQL')).toBeLessThan(stepNames.indexOf('PostgreSQL'));
   });
 
   it('GET /api/v1/auth/me rejects unauthenticated access with 401', async () => {
