@@ -100,3 +100,38 @@ export interface SwapRequestItem {
   sender: SwapPeer;
   receiver: SwapPeer;
 }
+
+export interface ConversationParticipant {
+  id: number;
+  handle: string;
+  avatar_url: string | null;
+}
+
+export interface ConversationSummary {
+  id: number;
+  kind: 'swap' | 'group';
+  swap_request_id: number | null;
+  swap_status: SwapStatus | null;
+  has_reviewed: boolean;
+  group: { id: number; name: string } | null;
+  participants: ConversationParticipant[];
+  last_message: {
+    id: number;
+    sender_id: number;
+    sender_handle: string;
+    body: string;
+    created_at: string;
+  } | null;
+  unread_count: number;
+  created_at: string;
+}
+
+export interface MessageItem {
+  id: number;
+  conversation_id: number;
+  sender_id: number;
+  sender_handle: string;
+  sender_avatar_url: string | null;
+  body: string;
+  created_at: string;
+}

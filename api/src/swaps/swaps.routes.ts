@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { sendSwapMessageController } from '../messaging/messaging.controller';
+import { sendMessageBodySchema } from '../messaging/messaging.schemas';
 import { requireAuth } from '../middleware/auth.middleware';
 import { validateBody, validateParams, validateQuery } from '../middleware/validate.middleware';
 import {
@@ -25,3 +27,10 @@ swapsRouter.patch('/:id/reject', validateParams(swapIdParamSchema), rejectSwapCo
 
 swapsRouter.post('/:id/cancel', validateParams(swapIdParamSchema), cancelSwapController);
 swapsRouter.patch('/:id/cancel', validateParams(swapIdParamSchema), cancelSwapController);
+
+swapsRouter.post(
+  '/:id/messages',
+  validateParams(swapIdParamSchema),
+  validateBody(sendMessageBodySchema),
+  sendSwapMessageController,
+);

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, MessageSquare, Repeat, X } from 'lucide-react';
+import { Check, MessageSquare, Repeat, Star, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { extractErrorMessage } from '../api/client';
@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
 import { MatchScoreBadge } from '../components/MatchScoreBadge';
 import { AppLayout } from '../components/Navbar';
+import { ReviewModal } from '../components/ReviewModal';
 import { CardSkeleton } from '../components/Skeleton';
 import { useToast } from '../context/ToastContext';
 import { SwapRequestItem, SwapStatus } from '../types';
@@ -28,6 +29,10 @@ export function SwapRequestsPage() {
   const [confirmTarget, setConfirmTarget] = useState<{
     swap: SwapRequestItem;
     action: 'reject' | 'cancel';
+  } | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<{
+    swapId: number;
+    peerHandle: string;
   } | null>(null);
 
   const { data, isLoading, isError, error } = useQuery({
@@ -228,17 +233,31 @@ export function SwapRequestsPage() {
                       )}
 
                       {swap.status === 'accepted' && (
-                        <Link
-                          to={
-                            swap.conversation_id
-                              ? `/inbox?conversation=${swap.conversation_id}`
-                              : '/inbox'
-                          }
-                          className="btn-primary text-xs py-2 px-3.5"
-                        >
-                          <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                          Open Conversation
-                        </Link>
+                        <>
+                          {!swap.has_reviewed && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setReviewTarget({ swapId: swap.id, peerHandle: peer.handle })
+                              }
+                              className="btn-outline text-xs py-2 px-3.5"
+                            >
+                              <Star className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                              Leave Review
+                            </button>
+                          )}
+                          <Link
+                            to={
+                              swap.conversation_id
+                                ? `/inbox?conversation=${swap.conversation_id}`
+                                : '/inbox'
+                            }
+                            className="btn-primary text-xs py-2 px-3.5"
+                          >
+                            <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                            Open Conversation
+                          </Link>
+                        </>
                       )}
                     </div>
                   </div>
@@ -272,6 +291,15 @@ export function SwapRequestsPage() {
           }
         }}
       />
+
+      {reviewTarget && (
+        <ReviewModal
+          open={Boolean(reviewTarget)}
+          swapRequestId={reviewTarget.swapId}
+          peerHandle={reviewTarget.peerHandle}
+          onClose={() => setReviewTarget(null)}
+        />
+      )}
     </AppLayout>
   );
 }

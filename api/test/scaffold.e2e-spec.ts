@@ -74,6 +74,26 @@ describe('API Foundation, Auth, Skills & Public Profiles E2E', () => {
 
     expect(selfSwapRes.status).toBe(400);
     expect(selfSwapRes.body.error.code).toBe('SELF_SWAP_FORBIDDEN');
+
+    // Messaging: list conversations & reject messaging on a pending swap with 403
+    const convsRes = await request(app)
+      .get('/api/v1/conversations')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+
+    expect(convsRes.status).toBe(200);
+    expect(convsRes.body.conversations.length).toBeGreaterThan(0);
+
+    const pendingSwap = swapsRes.body.received.find(
+      (s: { status: string }) => s.status === 'pending',
+    );
+    if (pendingSwap) {
+      const pendingMsgRes = await request(app)
+        .post(`/api/v1/swaps/${pendingSwap.id}/messages`)
+        .set('Authorization', `Bearer ${loginRes.body.token}`)
+        .send({ body: 'Should fail on pending swap' });
+      expect(pendingMsgRes.status).toBe(403);
+      expect(pendingMsgRes.body.error.code).toBe('SWAP_NOT_ACCEPTED');
+    }
   });
 
   it('GET /api/v1/auth/me rejects unauthenticated access with 401', async () => {
